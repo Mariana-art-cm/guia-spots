@@ -62,10 +62,12 @@ export function Map() {
             {
               center: origenCoords,
               zoom: 14,
-              mapTypeControl: false,
+              mapTypeControl: true, // Muestra botones Mapa | Satélite como el ejemplo
               streetViewControl: false,
             },
           );
+        } else {
+          mapInstanceRef.current.setCenter(origenCoords);
         }
 
         // Marcador de Origen (A)
@@ -94,7 +96,7 @@ export function Map() {
       .catch(console.error);
   }, [origenCoords, usandoFallback]);
 
-  // Marcador Destino, ajuste de vista (fitBounds), Geocodificación Destino y Routes API en naranja
+  // Marcador Destino, ajuste de vista (fitBounds), Geocodificación Destino y Routes API
   useEffect(() => {
     if (!spotSeleccionado) return;
 
@@ -135,7 +137,7 @@ export function Map() {
           }
         });
 
-        // Routes API (Nueva) para trazar ruta naranja y obtener distancia/tiempo reales
+        // Routes API para trazar ruta naranja y obtener distancia/tiempo reales
         try {
           const scriptTag = document.querySelector<HTMLScriptElement>(
             'script[src*="maps.googleapis.com/maps/api/js"]',
@@ -183,7 +185,6 @@ export function Map() {
           const ruta = data.routes?.[0];
 
           if (ruta) {
-            // Formatear distancia y tiempo reales
             const km = (ruta.distanceMeters / 1000).toFixed(1);
             const segundos = parseInt(ruta.duration.replace("s", ""), 10);
             const minutos = Math.max(1, Math.round(segundos / 60));
@@ -191,7 +192,6 @@ export function Map() {
             setDistancia(`${km} km`);
             setDuracion(`${minutos} min`);
 
-            // Decodificar polilínea y dibujar ruta en naranja
             if (
               ruta.polyline?.encodedPolyline &&
               google.maps.geometry?.encoding
@@ -224,27 +224,26 @@ export function Map() {
   }, [spotSeleccionado, origenCoords]);
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-xs flex flex-col gap-3">
+    <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold tracking-wider text-gray-500 uppercase">
-          Mapa y Ruta en Tiempo Real
+          RUTA PROYECTADA
         </span>
 
         {distancia && duracion && (
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-0.5 rounded-full">
-              Distancia: {distancia}
-            </span>
-            <span className="text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 rounded-full">
-              Tiempo: {duracion}
+              {distancia} • {duracion}
             </span>
           </div>
         )}
       </div>
 
+      {/* Altura explícita obligatoria para evitar que Google Maps colapse a 0px */}
       <div
         ref={mapContainerRef}
-        className="w-full h-72 sm:h-80 rounded-xl overflow-hidden border border-gray-200 bg-gray-100"
+        style={{ width: "100%", height: "320px" }}
+        className="w-full rounded-xl overflow-hidden border border-gray-200 bg-gray-100"
       />
 
       <div className="text-xs text-gray-700 bg-gray-50 border border-gray-200/80 p-3 rounded-xl flex flex-col gap-1.5">
